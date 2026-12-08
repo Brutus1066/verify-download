@@ -1,0 +1,55 @@
+[
+ {
+  "verificationResult": {
+   "signature": {
+    "certificate": {
+     "certificateIssuer": "CN=sigstore-intermediate,O=sigstore.dev",
+     "subjectAlternativeName": "https://github.com/Brutus1066/sshlift/.github/workflows/release.yml@refs/tags/v0.2.0",
+     "issuer": "https://token.actions.githubusercontent.com",
+     "githubWorkflowTrigger": "push",
+     "githubWorkflowSHA": "3d539626142f708e45118204afd4cf46e2950a4e",
+     "githubWorkflowName": "Release",
+     "githubWorkflowRepository": "Brutus1066/sshlift",
+     "githubWorkflowRef": "refs/tags/v0.2.0",
+     "buildSignerURI": "https://github.com/Brutus1066/sshlift/.github/workflows/release.yml@refs/tags/v0.2.0",
+     "buildSignerDigest": "3d539626142f708e45118204afd4cf46e2950a4e",
+     "runnerEnvironment": "github-hosted",
+     "sourceRepositoryURI": "https://github.com/Brutus1066/sshlift",
+     "sourceRepositoryDigest": "3d539626142f708e45118204afd4cf46e2950a4e",
+     "sourceRepositoryRef": "refs/tags/v0.2.0",
+     "sourceRepositoryIdentifier": "1488518000",
+     "sourceRepositoryOwnerURI": "https://github.com/Brutus1066",
+     "sourceRepositoryOwnerIdentifier": "29236733",
+     "buildConfigURI": "https://github.com/Brutus1066/sshlift/.github/workflows/release.yml@refs/tags/v0.2.0",
+     "buildConfigDigest": "3d539626142f708e45118204afd4cf46e2950a4e",
+     "buildTrigger": "push",
+     "runInvocationURI": "https://github.com/Brutus1066/sshlift/actions/runs/48073139621/attempts/1",
+     "sourceRepositoryVisibilityAtSigning": "public"
+    }
+   },
+   "statement": {
+    "subject": [
+     {
+      "name": "sshlift-v0.2.0-linux-arm64.tar.gz",
+      "digest": {
+       "sha256": "253eafc27f07309d8212580a6e6a24fb1b2b707fd0c4b1cdf4dbe16bde54ab77"
+      }
+     },
+     {
+      "name": "sshlift-v0.2.0-linux-x64.tar.gz",
+      "digest": {
+       "sha256": "951fe9a3fdef7d52d8e509f65497800b0e235071e7a78d01423d46c68fa4f9cc"
+      }
+     },
+     {
+      "name": "sshlift-v0.2.0-windows-x64.zip",
+      "digest": {
+       "sha256": "29e6f777e10e23d56d4e700edf75e205ce2f5f2ae720e008adde9e66b6678046"
+      }
+     }
+    ],
+    "predicateType": "https://slsa.dev/provenance/v1"
+   }
+  }
+ }
+]
