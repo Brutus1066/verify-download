@@ -100,6 +100,8 @@ pub fn verify(
         .env_remove("GH_HOST")
         .env_remove("GH_DEBUG")
         .env_remove("GH_FORCE_TTY")
+        // Forced colours would end up inside the JSON.
+        .env_remove("CLICOLOR_FORCE")
         .env("GH_PROMPT_DISABLED", "1")
         .env("GH_NO_UPDATE_NOTIFIER", "1")
         .env("NO_COLOR", "1")
@@ -311,6 +313,32 @@ mod tests {
             ),
             Ok(Attestation::Failed(_))
         ));
+    }
+
+    /// A stand-in `gh` that succeeds only when started the right way.
+    #[cfg(unix)]
+    #[test]
+    fn starts_gh_with_a_clean_environment() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let gh = dir.path().join("gh");
+        let answer = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/gh-verified.json");
+        let script = format!(
+            "#!/bin/sh
+[ -z \"$CLICOLOR_FORCE$GH_HOST$GH_FORCE_TTY\" ] || exit 1
+             [ \"$1 $2 $3 $4 $5\" = 'attestation verify /x/-f --repo Brutus1066/sshlift' ] || exit 1
+             cat '{answer}'
+"
+        );
+        std::fs::write(&gh, script).unwrap();
+        std::fs::set_permissions(&gh, std::fs::Permissions::from_mode(0o755)).unwrap();
+        // SAFETY: no other test in this program reads or writes these.
+        unsafe {
+            std::env::set_var("CLICOLOR_FORCE", "1");
+            std::env::set_var("GH_HOST", "evil.example");
+        }
+        let result = verify(&gh, Path::new("/x/-f"), &repo("Brutus1066/sshlift"), SHA256);
+        assert!(matches!(result, Ok(Attestation::Verified(_))), "{result:?}");
     }
 
     #[test]
