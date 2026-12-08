@@ -31,7 +31,7 @@ To check signatures as well, it needs [GitHub's `gh`](https://cli.github.com), l
 
 Errors, such as a missing file or no connection, exit with 2. Anything uncertain is never reported as fine.
 
-## Use
+## Usage
 
 ```sh
 verify-download tool.zip --repo owner/tool              # any release
