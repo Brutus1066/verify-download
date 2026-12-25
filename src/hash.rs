@@ -28,12 +28,7 @@ pub fn all(path: &Path) -> io::Result<Hashes> {
         sha512.update(piece);
         blake3.update(piece);
     })?;
-    Ok(Hashes {
-        size,
-        sha256: hex(&sha256.finalize()),
-        sha512: hex(&sha512.finalize()),
-        blake3: hex(blake3.finalize().as_bytes()),
-    })
+    Ok(Hashes { size, sha256: hex(&sha256.finalize()), sha512: hex(&sha512.finalize()), blake3: hex(blake3.finalize().as_bytes()) })
 }
 
 pub fn sha256(path: &Path) -> io::Result<Sha256Sum> {
@@ -43,10 +38,7 @@ pub fn sha256(path: &Path) -> io::Result<Sha256Sum> {
 pub fn sha256_of(reader: impl Read) -> io::Result<Sha256Sum> {
     let mut sha256 = Sha256::new();
     let size = read(reader, |piece| sha256.update(piece))?;
-    Ok(Sha256Sum {
-        size,
-        sha256: hex(&sha256.finalize()),
-    })
+    Ok(Sha256Sum { size, sha256: hex(&sha256.finalize()) })
 }
 
 fn open(path: &Path) -> io::Result<File> {
@@ -92,19 +84,13 @@ mod tests {
         std::fs::write(&path, "abc").unwrap();
         let hashes = all(&path).unwrap();
         assert_eq!(hashes.size, 3);
-        assert_eq!(
-            hashes.sha256,
-            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-        );
+        assert_eq!(hashes.sha256, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
         assert_eq!(
             hashes.sha512,
             "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a\
              2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f"
         );
-        assert_eq!(
-            hashes.blake3,
-            "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85"
-        );
+        assert_eq!(hashes.blake3, "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85");
         assert_eq!(sha256(&path).unwrap().sha256, hashes.sha256);
         assert!(all(dir.path()).is_err());
     }

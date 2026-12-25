@@ -22,22 +22,15 @@ impl Repo {
         let name = name.strip_suffix(".git").unwrap_or(name);
         let owner_ok = (1..=100).contains(&owner.len())
             && !owner.starts_with('-')
-            && owner
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+            && owner.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
         let name_ok = (1..=100).contains(&name.len())
             && name != "."
             && name != ".."
-            && name
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c));
+            && name.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c));
         if !owner_ok || !name_ok {
             return Err(wrong());
         }
-        Ok(Self {
-            owner: owner.into(),
-            name: name.into(),
-        })
+        Ok(Self { owner: owner.into(), name: name.into() })
     }
 
     /// GitHub ignores case in names.
@@ -68,9 +61,7 @@ pub fn parse_source(text: &str) -> Result<Source, String> {
     let path = path.split(['?', '#']).next().unwrap_or("");
     let parts: Vec<&str> = path.trim_end_matches('/').split('/').collect();
     if parts.len() > 2 && !is_page {
-        return Err(format!(
-            "{text:?} is not a repository; write it as OWNER/NAME"
-        ));
+        return Err(format!("{text:?} is not a repository; write it as OWNER/NAME"));
     }
     let repo = Repo::parse(&parts[..parts.len().min(2)].join("/"))?;
     let tag = match parts.get(2..) {
@@ -94,14 +85,8 @@ pub fn parse_tag(text: &str) -> Result<String, String> {
         && !text.starts_with(['/', '-'])
         && !text.ends_with(['/', '.'])
         && !text.split('/').any(|part| part.starts_with('.'))
-        && !text
-            .chars()
-            .any(|c| c.is_control() || " ~^:?*[\\".contains(c));
-    if is_ok {
-        Ok(text.into())
-    } else {
-        Err(format!("{text:?} is not a possible tag name"))
-    }
+        && !text.chars().any(|c| c.is_control() || " ~^:?*[\\".contains(c));
+    if is_ok { Ok(text.into()) } else { Err(format!("{text:?} is not a possible tag name")) }
 }
 
 pub fn parse_sha256(text: &str) -> Result<String, String> {
@@ -119,10 +104,7 @@ fn parse_digest(text: &str, prefix: &str, length: usize) -> Result<String, Strin
         return Err("a digest has only the characters 0-9 and a-f".into());
     }
     if hex.len() != length {
-        return Err(format!(
-            "expected {length} characters, got {}; is it the whole digest, and the right kind?",
-            hex.len()
-        ));
+        return Err(format!("expected {length} characters, got {}; is it the whole digest, and the right kind?", hex.len()));
     }
     Ok(hex.into())
 }
@@ -147,16 +129,10 @@ mod tests {
         ] {
             assert_eq!(source(text), ("a-b/c.d".into(), None), "{text}");
         }
-        for text in [
-            "https://github.com/a/b/releases/tag/v1.0",
-            "https://github.com/a/b/releases/download/v1.0/b.zip",
-        ] {
+        for text in ["https://github.com/a/b/releases/tag/v1.0", "https://github.com/a/b/releases/download/v1.0/b.zip"] {
             assert_eq!(source(text), ("a/b".into(), Some("v1.0".into())), "{text}");
         }
-        assert_eq!(
-            source("https://github.com/a/b/releases/tag/cli/v1").1,
-            Some("cli/v1".into())
-        );
+        assert_eq!(source("https://github.com/a/b/releases/tag/cli/v1").1, Some("cli/v1".into()));
     }
 
     #[test]
@@ -190,10 +166,7 @@ mod tests {
             assert!(parse_tag(tag).is_err(), "{tag:?}");
         }
         let hex = "aB".repeat(32);
-        assert_eq!(
-            parse_sha256(&format!(" SHA256:{hex}\n")).unwrap(),
-            hex.to_lowercase()
-        );
+        assert_eq!(parse_sha256(&format!(" SHA256:{hex}\n")).unwrap(), hex.to_lowercase());
         assert!(parse_sha256(&hex[1..]).is_err());
         assert!(parse_sha256("").is_err());
         assert!(parse_sha512(&hex).is_err());

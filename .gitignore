@@ -1,1 +1,6 @@
 /target
+/spec
+.env
+CLAUDE.md
+.claude/
+__pycache__/
